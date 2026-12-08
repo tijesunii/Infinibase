@@ -135,19 +135,19 @@ function infinibase_settings_page_html() {
 										</button>
 										<button type="button" class="ifaq-provider-tile<?php echo ( 'openai' === $current_provider ) ? ' is-selected' : ''; ?>" data-provider="openai">
 											<strong>OpenAI</strong>
-											<span>gpt-4o-mini</span>
+											<span><?php echo esc_html( infinibase_get_provider_model( 'openai' ) ); ?></span>
 										</button>
 										<button type="button" class="ifaq-provider-tile<?php echo ( 'anthropic' === $current_provider ) ? ' is-selected' : ''; ?>" data-provider="anthropic">
 											<strong>Anthropic</strong>
-											<span>Claude Haiku</span>
+											<span><?php echo esc_html( infinibase_get_provider_model( 'anthropic' ) ); ?></span>
 										</button>
 										<button type="button" class="ifaq-provider-tile<?php echo ( 'gemini' === $current_provider ) ? ' is-selected' : ''; ?>" data-provider="gemini">
 											<strong>Google Gemini</strong>
-											<span>gemini-2.5-flash</span>
+											<span><?php echo esc_html( infinibase_get_provider_model( 'gemini' ) ); ?></span>
 										</button>
 										<button type="button" class="ifaq-provider-tile<?php echo ( 'deepseek' === $current_provider ) ? ' is-selected' : ''; ?>" data-provider="deepseek">
 											<strong>DeepSeek</strong>
-											<span>deepseek-flash</span>
+											<span><?php echo esc_html( infinibase_get_provider_model( 'deepseek' ) ); ?></span>
 										</button>
 									</div>
 

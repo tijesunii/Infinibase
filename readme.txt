@@ -2,9 +2,9 @@
 Contributors: nezeer
 Tags: faq, ai, knowledge-base, accordion, customer-support
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,10 @@ Inside **InfiniBase → Knowledge Base**, you can select any uploaded document a
 
 == Changelog ==
 
+= 1.0.3 =
+* Improved: Updated default AI models for OpenAI, Anthropic Claude, and Google Gemini to current, faster, and lower-cost models.
+* Improved: Confirmed full compatibility with WordPress 7.2.
+
 = 1.0.2 =
 * New: Refreshed the entire InfiniBase admin experience with a cleaner, calmer layout, organized tabs for both Knowledge Base and Settings, visual Light & Dark shortcode preview cards, and selectable AI Provider tiles.
 * New: Added a 1-click "Test Connection" button on the Settings page that confirms your setup or shows clear error messages right below your API key.
@@ -103,8 +107,8 @@ Inside **InfiniBase → Knowledge Base**, you can select any uploaded document a
 
 == Upgrade Notice ==
 
-= 1.0.2 =
-A brand-new admin design, smarter AI question matching, 10x faster large-document uploads, and a 1-click Test Connection tool.
+= 1.0.3 =
+Updated default AI models for OpenAI, Anthropic Claude, and Google Gemini to current low-cost models, with full WordPress 7.2 compatibility.
 
 == Credits ==
 

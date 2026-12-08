@@ -3,7 +3,7 @@
  * Plugin Name: InfiniBase: AI FAQ & Knowledge Base
  * Plugin URI: https://allmytools.xyz/
  * Description: AI-powered FAQ knowledge base using your own API key (BYOK) or WordPress Core AI Client to generate accurate answers from your Markdown docs without hallucinations.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: THEWPBRO
  * Author URI: https://eben.allmytools.xyz
  * License: GPLv2 or later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'INFINIBASE_VERSION', '1.0.2' );
+define( 'INFINIBASE_VERSION', '1.0.3' );
 define( 'INFINIBASE_DB_VERSION', '1.1' );
 define( 'INFINIBASE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'INFINIBASE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -317,6 +317,32 @@ function infinibase_is_ai_connected() {
 	return ! empty( trim( (string) $api_key ) );
 }
 
+function infinibase_get_provider_model( $provider ) {
+	$models = array(
+		'openai'    => 'gpt-6-luna',
+		'anthropic' => 'claude-haiku-5-5',
+		'gemini'    => 'gemini-3.5-flash-lite',
+		'deepseek'  => 'deepseek-flash',
+	);
+
+	$default_model = isset( $models[ $provider ] ) ? $models[ $provider ] : '';
+
+	/**
+	 * Filters the default AI model ID used for a given provider.
+	 *
+	 * @since 1.0.3
+	 *
+	 * @param string $model    Default model identifier.
+	 * @param string $provider Provider slug (openai, anthropic, gemini, deepseek).
+	 */
+	$filtered = apply_filters( 'infinibase_provider_model', $default_model, $provider );
+	if ( ! is_string( $filtered ) || '' === trim( $filtered ) ) {
+		return $default_model;
+	}
+
+	return sanitize_text_field( trim( $filtered ) );
+}
+
 function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tokens = 300, $timeout = 20 ) {
 	$provider = get_option( 'infinibase_ai_provider', 'openai' );
 
@@ -338,9 +364,9 @@ function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tok
 		}
 		if ( method_exists( $builder, 'using_model_preference' ) ) {
 			$builder = $builder->using_model_preference(
-				'gpt-5-mini',
-				'claude-haiku-4-5',
-				'gemini-2.5-flash'
+				infinibase_get_provider_model( 'openai' ),
+				infinibase_get_provider_model( 'anthropic' ),
+				infinibase_get_provider_model( 'gemini' )
 			);
 		}
 
@@ -388,7 +414,7 @@ function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tok
 				),
 				'body'    => wp_json_encode(
 					array(
-						'model'    => 'gpt-5-mini',
+						'model'    => infinibase_get_provider_model( 'openai' ),
 						'messages' => $messages,
 					)
 				),
@@ -404,7 +430,7 @@ function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tok
 		}
 	} elseif ( 'anthropic' === $provider ) {
 		$payload = array(
-			'model'      => 'claude-haiku-4-5',
+			'model'      => infinibase_get_provider_model( 'anthropic' ),
 			'max_tokens' => (int) $max_tokens,
 			'messages'   => array(
 				array( 'role' => 'user', 'content' => $user_prompt ),
@@ -451,7 +477,7 @@ function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tok
 
 		// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
 		$response = wp_remote_post(
-			'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+			'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( infinibase_get_provider_model( 'gemini' ) ) . ':generateContent',
 			array(
 				'headers' => array(
 					'Content-Type'   => 'application/json',
@@ -485,7 +511,7 @@ function infinibase_request_ai_text( $user_prompt, $system_prompt = '', $max_tok
 				),
 				'body'    => wp_json_encode(
 					array(
-						'model'    => 'deepseek-flash',
+						'model'    => infinibase_get_provider_model( 'deepseek' ),
 						'messages' => $messages,
 					)
 				),
@@ -571,9 +597,9 @@ function infinibase_test_ai_connection( $provider = '', $raw_key = '' ) {
 				),
 				'body'    => wp_json_encode(
 					array(
-						'model'      => 'gpt-4o-mini',
-						'max_tokens' => 5,
-						'messages'   => array( array( 'role' => 'user', 'content' => 'Reply OK.' ) ),
+						'model'                 => infinibase_get_provider_model( 'openai' ),
+						'max_completion_tokens' => 16,
+						'messages'              => array( array( 'role' => 'user', 'content' => 'Reply OK.' ) ),
 					)
 				),
 				'timeout' => 12,
@@ -591,7 +617,7 @@ function infinibase_test_ai_connection( $provider = '', $raw_key = '' ) {
 				),
 				'body'    => wp_json_encode(
 					array(
-						'model'      => 'claude-haiku-4-5-20251001',
+						'model'      => infinibase_get_provider_model( 'anthropic' ),
 						'max_tokens' => 5,
 						'messages'   => array( array( 'role' => 'user', 'content' => 'Reply OK.' ) ),
 					)
@@ -602,7 +628,7 @@ function infinibase_test_ai_connection( $provider = '', $raw_key = '' ) {
 	} elseif ( 'gemini' === $provider ) {
 		// phpcs:ignore PluginCheck.CodeAnalysis.AIProvider.DirectIntegration
 		$response = wp_remote_post(
-			'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+			'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode( infinibase_get_provider_model( 'gemini' ) ) . ':generateContent',
 			array(
 				'headers' => array(
 					'Content-Type'   => 'application/json',
@@ -632,7 +658,7 @@ function infinibase_test_ai_connection( $provider = '', $raw_key = '' ) {
 				),
 				'body'    => wp_json_encode(
 					array(
-						'model'      => 'deepseek-flash',
+						'model'      => infinibase_get_provider_model( 'deepseek' ),
 						'max_tokens' => 5,
 						'messages'   => array( array( 'role' => 'user', 'content' => 'Reply OK.' ) ),
 					)
